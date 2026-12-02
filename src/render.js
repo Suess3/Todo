@@ -238,13 +238,39 @@ function attachKeyboard(input, uid, getSiblings, makeTempTodo, persistTodo) {
             const idx = todos.findIndex(t => t.id === todoId);
             if (idx === -1) return;
             const sibIdx = siblings.findIndex(t => t.id === todoId);
-            const nextSib = siblings[sibIdx + 1];
             const currentOrder = todos[idx].sortOrder;
+
+            if (before === '') {
+                // Cursor at the very start: insert an empty row ABOVE instead of moving the whole
+                // text onto a new id — the todo keeps its id and with it its moveCount (urgency)
+                const prevSib = siblings[sibIdx - 1];
+                const prevOrder = prevSib ? prevSib.sortOrder : currentOrder - 2000;
+                const newSortOrder = (prevOrder + currentOrder) / 2;
+                const tempId = '_pending_' + Date.now();
+                setTodos([
+                    ...todos.slice(0, idx),
+                    makeTempTodo(tempId, '', newSortOrder),
+                    ...todos.slice(idx),
+                ]);
+                setFocusTarget({ id: todoId, cursor: 0 });
+                renderApp(todos);
+                const inserted = await commitTempTodo(tempId, persistTodo('', newSortOrder));
+                if (inserted) recordChange({ created: [inserted.id] });
+                return;
+            }
+
+            const nextSib = siblings[sibIdx + 1];
             const nextOrder = nextSib ? nextSib.sortOrder : currentOrder + 2000;
             const newSortOrder = (currentOrder + nextOrder) / 2;
 
             todos[idx] = { ...todos[idx], text: before };
             dirtyIds.add(todoId);
+            // The focused + dirty input is skipped by the reconcile, so write the split ourselves
+            input.value = before;
+            if (input.tagName === 'TEXTAREA') {
+                input.style.height = 'auto';
+                input.style.height = input.scrollHeight + 'px';
+            }
 
             // Optimistic: insert temp todo locally so focus lands immediately
             const tempId = '_pending_' + Date.now();
