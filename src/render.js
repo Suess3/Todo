@@ -4,7 +4,7 @@
 // in save.js, shared state in store.js.
 
 import { auth } from './firebase.js';
-import { getTodayEpoch, addTodo, toggleTodo, deleteTodo, recordProductivity } from './todoService.js';
+import { getTodayEpoch, addTodo, toggleTodo, deleteTodo, recordProductivity, isCalendarTodo } from './todoService.js';
 import { getUrgencyIntensity } from './settings.js';
 import { triggerCheckAnimation, triggerCascade } from './animations.js';
 import { t } from './i18n.js';
@@ -129,14 +129,15 @@ function createCheckbox(uid, isDone, todayUnchecked = false) {
         const current = todos.find(t => t.id === id);
         if (!current) return;
         const newState = !current.isDone;
-        const countsProductivity = newState && (!current.page || current.page === 'todo');
-        recordToggle(id, current.isDone, current.moveCount || 0, countsProductivity);
+        recordToggle(id, current.isDone);
+        recordProductivity(uid, current, newState)
+            .catch(e => console.error('recordProductivity failed:', e));
+        // A row with unsaved text keeps its local copy when the snapshot arrives, so
+        // the new state has to be in there — or the next click would check it again
+        todos[todos.indexOf(current)] = { ...current, isDone: newState, completedAt: newState ? Date.now() : null };
         if (newState) {
             triggerCheckAnimation(wrapper);
-            // Only record productivity for the main todo page
-            if (!current.page || current.page === 'todo') {
-                recordProductivity(uid, current.moveCount || 0)
-                    .catch(e => console.error('recordProductivity failed:', e));
+            if (isCalendarTodo(current)) {
                 // Fire cascade if this was the last unchecked todo for today
                 const today = getTodayEpoch();
                 const todayTodos = todos.filter(t => t.dateEpochDay === today && (!t.page || t.page === 'todo') && t.text.trim() !== '');

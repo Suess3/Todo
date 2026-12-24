@@ -156,20 +156,21 @@ function dayMoveEntry(id, day, sortOrder) {
     };
 }
 
-// countedProductivity: checking a box on the todo page bumps the daily counter,
-// so undoing it has to bump the same bucket back down (and redo up again)
-export function recordToggle(id, previousIsDone, moveCount, countedProductivity) {
-    pushHistory(toggleEntry(id, previousIsDone, moveCount, countedProductivity ? -1 : 0));
+export function recordToggle(id, previousIsDone) {
+    pushHistory(toggleEntry(id, previousIsDone));
 }
 
-function toggleEntry(id, isDone, moveCount, productivityDelta) {
+function toggleEntry(id, isDone) {
     return async (uid) => {
-        if (!todos.some(t => t.id === id)) return null;
-        await toggleTodo(uid, id, isDone);
-        if (productivityDelta) {
-            await recordProductivity(uid, moveCount, productivityDelta).catch(e => console.error(e));
-        }
-        return toggleEntry(id, !isDone, moveCount, -productivityDelta);
+        const todo = todos.find(t => t.id === id);
+        // Already in that state (changed by hand or on another device): writing it
+        // again would count it a second time
+        if (!todo || todo.isDone === isDone) return null;
+        await Promise.all([
+            toggleTodo(uid, id, isDone),
+            recordProductivity(uid, todo, isDone).catch(e => console.error(e)),
+        ]);
+        return toggleEntry(id, !isDone);
     };
 }
 

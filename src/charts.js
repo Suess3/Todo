@@ -1,4 +1,6 @@
 import { db, auth } from './firebase.js';
+import { todos } from './store.js';
+import { isCalendarTodo } from './todoService.js';
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 // Mirrors the urgency palette from render.js; bucket 0 is light green (same day = success)
@@ -50,6 +52,9 @@ async function loadCharts() {
         const weekData    = aggregate(byDay, key => weekKeys.has(key));
         const allTimeData = aggregate(byDay, () => true);
 
+        // Rolled over just now at the latest, so they belong to both ranges
+        openCarriedOver().forEach((n, i) => { weekData[i] += n; allTimeData[i] += n; });
+
         const weekTotal    = weekData.reduce((a, b) => a + b, 0);
         const allTimeTotal = allTimeData.reduce((a, b) => a + b, 0);
 
@@ -61,6 +66,18 @@ async function loadCharts() {
 
     document.getElementById('charts-loading').classList.add('hidden');
     document.getElementById('charts-content').classList.remove('hidden');
+}
+
+// Todos that were not checked off and moved on to the next day count too, with the
+// color they have now. Computed instead of stored: that way each has exactly one
+// entry, which follows its color and turns into the completion once it is checked.
+function openCarriedOver() {
+    const totals = [0, 0, 0, 0, 0, 0];
+    todos.forEach(todo => {
+        if (todo.isDone || !isCalendarTodo(todo) || !(todo.moveCount >= 1) || !todo.text.trim()) return;
+        totals[Math.min(todo.moveCount, 5)]++;
+    });
+    return totals;
 }
 
 // Sum each bucket across all days matching the filter

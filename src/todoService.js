@@ -150,16 +150,22 @@ export async function setParent(uid, id, parentId) {
     return updateDoc(doc(db, 'users', uid, 'todos', id), { parentId });
 }
 
-function localDayKey() {
-    const d = new Date();
+function localDayKey(d = new Date()) {
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
-// Records a todo completion into the daily productivity summary.
+export const isCalendarTodo = todo => !todo.page || todo.page === 'todo';
+
+// Keeps the daily productivity summary in step with one checkbox change. Every
+// completion that is taken back comes off the day it was counted on, so a todo is
+// never in the statistics twice however often it is checked and unchecked.
+// `todo` is its state before the change. Open todos that were carried over are not
+// stored here — charts.js adds them live (see openCarriedOver).
 // Uses Firestore increment so concurrent writes from multiple devices don't conflict.
-// delta is -1 when undo takes a completion back off the counter
-export async function recordProductivity(uid, moveCount, delta = 1) {
-    const bucket = String(Math.min(moveCount || 0, 5));
-    const ref = doc(db, 'users', uid, 'productivity', localDayKey());
-    await setDoc(ref, { [bucket]: increment(delta) }, { merge: true });
+export async function recordProductivity(uid, todo, isDone) {
+    if (!isCalendarTodo(todo)) return;
+    const bucket = String(Math.min(todo.moveCount || 0, 5));
+    const day = localDayKey(!isDone && todo.completedAt ? new Date(todo.completedAt) : undefined);
+    const ref = doc(db, 'users', uid, 'productivity', day);
+    await setDoc(ref, { [bucket]: increment(isDone ? 1 : -1) }, { merge: true });
 }
