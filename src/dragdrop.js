@@ -175,7 +175,8 @@ function initDragAndDrop() {
 
     function autoScroll() {
         if (!isDragging) return;
-        const fromTop = lastClientY;
+        // The sticky tab bar covers the top — the scroll zone starts below it
+        const fromTop = Math.max(0, lastClientY - document.getElementById('page-tabs').getBoundingClientRect().bottom);
         const fromBottom = window.innerHeight - lastClientY;
         let speed = 0;
         if (fromTop < EDGE) speed = -MAX_SPEED * (1 - fromTop / EDGE);

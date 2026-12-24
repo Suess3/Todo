@@ -169,6 +169,10 @@ export function setPage(page) {
     clearSelection();
     setCurrentPage(page);
     renderApp(todos);
+    // The tabs are reachable from anywhere in a list — start the new page at its
+    // top, but keep the icon row scrolled away if it already was
+    const iconRow = document.querySelector('.app-header').offsetHeight;
+    if (window.scrollY > iconRow) window.scrollTo(0, iconRow);
 }
 
 export function scheduleRender(newTodos) {

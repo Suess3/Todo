@@ -21,6 +21,7 @@
     --input-bg: #1e1e1e;
     --accent: #4285F4;
     --modal-bg: #1e1e1e;
+    --header-height: 36px;
 }
 
 [data-theme="light"] {
@@ -37,6 +38,9 @@
 }
 
 /* --- BASE --- */
+/* Keeps focused rows out from under the sticky tab bar */
+html { scroll-padding-top: 60px; }
+
 body {
     background-color: var(--bg);
     color: var(--text);
@@ -143,6 +147,12 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
+    /* Sticks with only the tab bar showing: the icon row above it scrolls away */
+    position: sticky;
+    top: calc(-1 * var(--header-height));
+    z-index: 1;
+    background-color: var(--bg);
+    transition: background-color 0.2s;
     background-size: cover;
     background-position: center top;
 }
@@ -179,6 +189,8 @@ body {
     justify-content: flex-end;
     align-items: center;
     gap: 12px;
+    height: var(--header-height);
+    flex-shrink: 0;
     padding: 16px 20px 0;
     box-sizing: border-box;
 }
@@ -816,7 +828,7 @@ body {
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 1;
+    z-index: 2; /* above the sticky banner, so the pattern covers it like the page */
     opacity: 0;
     transition: opacity 0.3s;
 }
