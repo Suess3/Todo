@@ -1,4 +1,4 @@
-const CACHE_NAME = 'todo-v114';
+const CACHE_NAME = 'todo-v115';
 
 const PRECACHE = [
     './',
@@ -23,6 +23,7 @@ const PRECACHE = [
     './src/animations.js',
     './src/version.js',
     './src/recurrence.js',
+    './src/voice.js',
     'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js',
     'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js',
     'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js',

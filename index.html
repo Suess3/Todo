@@ -147,6 +147,7 @@
             <div class="app-header">
                 <span id="save-status" class="save-status hidden"></span>
                 <button id="undo-btn" class="settings-btn" title="Undo" disabled>↩</button>
+                <button id="voice-btn" class="settings-btn hidden"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
                 <button id="recur-btn" class="settings-btn" title="Recurring">↻</button>
                 <button id="charts-btn" class="settings-btn" title="Productivity">◑</button>
                 <button id="settings-btn" class="settings-btn">⚙︎</button>
@@ -160,6 +161,14 @@
         </div>
 
         <div id="app-content" class="app-container"></div>
+    </div>
+    <div id="voice-panel" class="voice-panel hidden">
+        <div id="voice-text" class="voice-text"></div>
+        <div class="voice-hint" data-i18n="voice_privacy">Your browser's vendor may process the audio.</div>
+        <div class="voice-actions">
+            <button id="voice-cancel" class="modal-action-btn muted" data-i18n="recur_cancel">Cancel</button>
+            <button id="voice-done" class="modal-action-btn" data-i18n="voice_done">Done</button>
+        </div>
     </div>
     <div id="toast-container" class="toast-container"></div>
     <script type="module" src="src/app.js"></script>

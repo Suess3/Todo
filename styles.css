@@ -1084,3 +1084,42 @@ body.selecting-rows .todo-input {
     justify-content: flex-end;
     gap: 8px;
 }
+
+/* --- VOICE INPUT --- */
+#voice-btn svg { display: block; }
+.settings-btn.listening, .settings-btn.listening:hover { color: var(--accent); }
+.voice-panel {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    width: calc(100% - 40px);
+    max-width: 400px;
+    box-sizing: border-box;
+    padding: 16px;
+    background: var(--modal-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    z-index: 900;
+}
+.voice-text {
+    color: var(--text);
+    font-size: 18px;
+    line-height: 1.4;
+    max-height: 30vh;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+.voice-hint {
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+.voice-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+.voice-actions .modal-action-btn { font-size: 16px; padding: 6px 14px; }

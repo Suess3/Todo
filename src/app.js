@@ -24,6 +24,7 @@ import { applyTheme, applyAccent, applyBgBrightness, applyPattern, applyBannerPh
 import { initHistory, clearHistory } from './history.js';
 import { initSelection, clearSelection } from './selection.js';
 import { initRecurrence, subscribeRecurrences, stopRecurrences, generateRecurring } from './recurrence.js';
+import { initVoice, cancelVoice } from './voice.js';
 
 let unsubscribe = null;
 let currentUid = null;
@@ -186,6 +187,7 @@ initAuth(
         initHistory();
         initSelection();
         initRecurrence();
+        initVoice();
 
         await runDailyTasks(user.uid);
         subscribeRecurrences(user.uid);
@@ -201,6 +203,7 @@ initAuth(
     },
     () => {
         currentUid = null;
+        cancelVoice();
         clearSelection();
         clearHistory();
         stopRecurrences();
