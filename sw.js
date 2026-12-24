@@ -1,4 +1,4 @@
-const CACHE_NAME = 'todo-v113';
+const CACHE_NAME = 'todo-v114';
 
 const PRECACHE = [
     './',
